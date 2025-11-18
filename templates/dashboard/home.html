@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Job Assistant{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Documents</h6>
+                        <h2 class="mb-0">{{ documents_count }}</h2>
+                    </div>
+                    <i class="bi bi-file-earmark-text" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Applications</h6>
+                        <h2 class="mb-0">{{ applications_count }}</h2>
+                    </div>
+                    <i class="bi bi-briefcase" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">In Progress</h6>
+                        <h2 class="mb-0">{{ in_progress_count }}</h2>
+                    </div>
+                    <i class="bi bi-hourglass-split" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1">Interviews</h6>
+                        <h2 class="mb-0">{{ interviews_count }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-check" style="font-size: 2.5rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-lightning-charge-fill me-2"></i>Quick Actions</h5>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'documents:upload' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-cloud-upload me-2"></i>Upload Document
+                    </a>
+                    <a href="{% url 'jobs:new_application' %}" class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle me-2"></i>New Application
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Applications -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Applications</h5>
+                <a href="{% url 'jobs:list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                    <th>Match Score</th>
+                                    <th>Applied</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                <tr>
+                                    <td><strong>{{ app.job.company }}</strong></td>
+                                    <td>{{ app.job.title }}</td>
+                                    <td>
+                                        {# Map status to a bootstrap badge class instead of misusing yesno #}
+                                        {% if app.status == 'offer' or app.status == 'accepted' %}
+                                            <span class="badge bg-success">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'in_progress' or app.status == 'interview' %}
+                                            <span class="badge bg-warning">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'rejected' or app.status == 'withdrawn' %}
+                                            <span class="badge bg-danger">{{ app.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">{{ app.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            {# Choose progress-bar color by score thresholds (safe, explicit) #}
+                                            {% if app.match_score|default:0 >= 80 %}
+                                                <div class="progress-bar bg-success" style="width: {{ app.match_score|default:0 }}%;">
+                                                    {{ app.match_score|default:0 }}%
+                                                </div>
+                                            {% elif app.match_score|default:0 >= 50 %}
+                                                <div class="progress-bar bg-warning" style="width: {{ app.match_score|default:0 }}%;">
+                                                    {{ app.match_score|default:0 }}%
+                                                </div>
+                                            {% else %}
+                                                <div class="progress-bar bg-danger" style="width: {{ app.match_score|default:0 }}%;">
+                                                    {{ app.match_score|default:0 }}%
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>{{ app.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'jobs:application_detail' app.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-3">No applications yet. Start by creating one!</p>
+                        <a href="{% url 'jobs:new_application' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>Create First Application
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

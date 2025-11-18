@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ document.file_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h4 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit Document</h4>
+                <p class="text-muted mb-0">{{ document.file_name }}</p>
+            </div>
+            <div class="card-body">
+                {% if document.parsed_text %}
+                <!-- Edit Text Content -->
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_text">
+                    
+                    <div class="mb-3">
+                        <label for="parsed_text" class="form-label">Document Content</label>
+                        <textarea class="form-control" id="parsed_text" name="parsed_text" rows="15" required>{{ document.parsed_text }}</textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Save Changes
+                    </button>
+                </form>
+                {% endif %}
+                
+                <hr class="my-4">
+                
+                <!-- Replace File -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="replace_file">
+                    
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Replace File</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning">
+                        <i class="bi bi-arrow-repeat me-2"></i>Replace File
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

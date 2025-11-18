@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Create Resume{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h4 class="mb-0"><i class="bi bi-file-earmark-person me-2"></i>Create Resume</h4>
+            </div>
+            <div class="card-body">
+                <!-- Tab Navigation -->
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload-pane" type="button">
+                            <i class="bi bi-upload me-2"></i>Upload File
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="text-tab" data-bs-toggle="tab" data-bs-target="#text-pane" type="button">
+                            <i class="bi bi-pencil-square me-2"></i>Write Text
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Upload Tab -->
+                    <div class="tab-pane fade show active" id="upload-pane">
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <input type="hidden" name="resume_type" value="upload">
+                            
+                            <div class="mb-3">
+                                <label for="file" class="form-label">Upload Resume File</label>
+                                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.doc,.docx" required>
+                                <div class="form-text">Accepted formats: PDF, DOC, DOCX (Max 10MB)</div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-upload me-2"></i>Upload Resume
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Text Tab -->
+                    <div class="tab-pane fade" id="text-pane">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="resume_type" value="text">
+                            
+                            <div class="mb-3">
+                                <label for="resume_text" class="form-label">Resume Content</label>
+                                <textarea class="form-control" id="resume_text" name="resume_text" rows="20" 
+                                          placeholder="Paste or write your resume here..." required></textarea>
+                                <div class="form-text">You can paste your resume text or write it directly here.</div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-2"></i>Save Resume
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
